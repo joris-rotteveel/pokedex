@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import PokemonClientPage from "./components/PokemonClientPage";
+import PokemonClientPage from "../components/PokemonClientPage";
 import { fetchPokemon } from "@/lib/pokemon";
 
 interface HomeProps {
