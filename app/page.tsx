@@ -1,9 +1,27 @@
-export default function Home() {
+import { Suspense } from "react";
+import PokemonClientPage from "./components/PokemonClientPage";
+import { fetchPokemon } from "@/lib/pokemon";
+
+interface HomeProps {
+  searchParams: Promise<{ limit?: string; offset?: string }>;
+}
+
+export default async function Home({ searchParams }: HomeProps) {
+  const params = await searchParams;
+  const limit = parseInt(params.limit || "20");
+  const offset = parseInt(params.offset || "0");
+
+  // Fetch directly server-side
+  const { pokemon, hasMore } = await fetchPokemon(limit, offset);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        content
-      </main>
-    </div>
+    <Suspense fallback={<div>Loading...</div>}>
+      <PokemonClientPage
+        initialPokemon={pokemon}
+        initialOffset={offset}
+        initialLimit={limit}
+        initialHasMore={hasMore}
+      />
+    </Suspense>
   );
 }
