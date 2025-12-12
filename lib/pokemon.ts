@@ -17,6 +17,7 @@ export async function fetchPokemon(
     // Fetch list of pokemons
     const listResponse = await fetch(
       `${POKEAPI_BASE}/pokemon?limit=${limit}&offset=${offset}`,
+      // just n case there will be new pokemons?
       { next: { revalidate: 3600 } }
     );
 

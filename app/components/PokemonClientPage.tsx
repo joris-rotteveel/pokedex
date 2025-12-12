@@ -1,12 +1,13 @@
 "use client";
 
+import { Pokemon } from "@/types/pokemon";
 import { useEffect } from "react";
 import {
-  usePokemonState,
-  usePokemonDispatch,
   usePokemonActions,
+  usePokemonDispatch,
+  usePokemonState,
 } from "../context/PokemonContext";
-import { Pokemon } from "@/types/pokemon";
+import PokemonCard from "./PokemonCard";
 
 interface PokemonListProps {
   initialPokemon: Pokemon[];
@@ -47,10 +48,8 @@ export default function PokemonClientPage({
 
         <div className="grid grid-cols-2 gap-4 w-full">
           {state.pokemon.map((pokemon) => (
-            <div key={pokemon.id} className="border rounded-lg p-4">
-              <h2>{pokemon.name}</h2>
-              <p>#{pokemon.id}</p>
-              <p>Types: {pokemon.types.join(", ")}</p>
+            <div key={pokemon.id} className="">
+              <PokemonCard pokemon={pokemon} />
             </div>
           ))}
         </div>

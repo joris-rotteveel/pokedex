@@ -16,6 +16,7 @@ export interface PokemonState {
   pokemon: Pokemon[];
   loading: boolean;
   error: string | null;
+  // lets keep offset and limit in state, we can expose this to an UI element?
   offset: number;
   limit: number;
   hasMore: boolean;
