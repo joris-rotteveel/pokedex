@@ -8,6 +8,64 @@ export interface FetchPokemonResult {
   count?: number;
 }
 
+// Type for PokeAPI response structure, done with Cursor
+interface PokeApiPokemonResponse {
+  id: number;
+  name: string;
+  types: Array<{ type: { name: string } }>;
+  sprites: {
+    front_default: string | null;
+    other?: {
+      "official-artwork"?: {
+        front_default: string | null;
+      };
+    };
+  };
+  height: number;
+  weight: number;
+  stats: Array<{
+    stat: { name: string };
+    base_stat: number;
+  }>;
+  abilities: Array<{ ability: { name: string } }>;
+}
+
+// Helper function to transform API response to Pokemon type
+function transformPokemonData(detailData: PokeApiPokemonResponse): Pokemon {
+  return {
+    id: detailData.id,
+    name: detailData.name,
+    types: detailData.types.map((type) => type.type.name),
+    image:
+      detailData.sprites.other?.["official-artwork"]?.front_default ||
+      detailData.sprites.front_default ||
+      "",
+    height: detailData.height,
+    weight: detailData.weight,
+    stats: {
+      hp:
+        detailData.stats.find((stat) => stat.stat.name === "hp")?.base_stat ||
+        0,
+      attack:
+        detailData.stats.find((stat) => stat.stat.name === "attack")
+          ?.base_stat || 0,
+      defense:
+        detailData.stats.find((stat) => stat.stat.name === "defense")
+          ?.base_stat || 0,
+      specialAttack:
+        detailData.stats.find((stat) => stat.stat.name === "special-attack")
+          ?.base_stat || 0,
+      specialDefense:
+        detailData.stats.find((stat) => stat.stat.name === "special-defense")
+          ?.base_stat || 0,
+      speed:
+        detailData.stats.find((stat) => stat.stat.name === "speed")
+          ?.base_stat || 0,
+    },
+    abilities: detailData.abilities.map((ability) => ability.ability.name),
+  };
+}
+
 export async function fetchPokemon(
   limit: number = 20,
   offset: number = 0
@@ -39,56 +97,7 @@ export async function fetchPokemon(
         }
 
         const detailData = await detailResponse.json();
-
-        // Transform to our Pokemon type
-        const pokemon: Pokemon = {
-          id: detailData.id,
-          name: detailData.name,
-          types: detailData.types.map(
-            (type: { type: { name: string } }) => type.type.name
-          ),
-          image:
-            detailData.sprites.other?.["official-artwork"]?.front_default ||
-            detailData.sprites.front_default ||
-            "",
-          height: detailData.height,
-          weight: detailData.weight,
-          stats: {
-            hp:
-              detailData.stats.find(
-                (stat: { stat: { name: string } }) => stat.stat.name === "hp"
-              )?.base_stat || 0,
-            attack:
-              detailData.stats.find(
-                (stat: { stat: { name: string } }) =>
-                  stat.stat.name === "attack"
-              )?.base_stat || 0,
-            defense:
-              detailData.stats.find(
-                (stat: { stat: { name: string } }) =>
-                  stat.stat.name === "defense"
-              )?.base_stat || 0,
-            specialAttack:
-              detailData.stats.find(
-                (stat: { stat: { name: string } }) =>
-                  stat.stat.name === "special-attack"
-              )?.base_stat || 0,
-            specialDefense:
-              detailData.stats.find(
-                (stat: { stat: { name: string } }) =>
-                  stat.stat.name === "special-defense"
-              )?.base_stat || 0,
-            speed:
-              detailData.stats.find(
-                (stat: { stat: { name: string } }) => stat.stat.name === "speed"
-              )?.base_stat || 0,
-          },
-          abilities: detailData.abilities.map(
-            (ability: { ability: { name: string } }) => ability.ability.name
-          ),
-        };
-
-        return pokemon;
+        return transformPokemonData(detailData);
       })
     );
 
@@ -99,6 +108,24 @@ export async function fetchPokemon(
     };
   } catch (error) {
     console.error("Error fetching Pokemon:", error);
+    throw error;
+  }
+}
+
+export async function fetchPokemonById(id: number): Promise<Pokemon> {
+  try {
+    const response = await fetch(`${POKEAPI_BASE}/pokemon/${id}`, {
+      next: { revalidate: 3600 },
+    });
+
+    if (!response.ok) {
+      throw new Error(`Failed to fetch Pokemon with id ${id}`);
+    }
+
+    const data = await response.json();
+    return transformPokemonData(data);
+  } catch (error) {
+    console.error(`Error fetching Pokemon ${id}:`, error);
     throw error;
   }
 }
