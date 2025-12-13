@@ -1,6 +1,7 @@
 "use client";
 
-import { Pokemon } from "@/types/pokemon";
+import { Pokemon, SortOption, SortDirection } from "@/types/pokemon";
+import { sortPokemon } from "@/lib/sorting";
 import {
   createContext,
   Dispatch,
@@ -20,6 +21,8 @@ export interface PokemonState {
   offset: number;
   limit: number;
   hasMore: boolean;
+  sortBy: SortOption;
+  sortDirection: SortDirection;
 }
 
 // Action types for the reducer
@@ -48,6 +51,13 @@ export type PokemonAction =
   | {
       type: "SET_ERROR";
       payload: string | null;
+    }
+  | {
+      type: "SET_SORTING";
+      payload: {
+        sortBy: SortOption;
+        sortDirection: SortDirection;
+      };
     };
 
 // Initial state
@@ -58,6 +68,8 @@ const initialState: PokemonState = {
   offset: 0,
   limit: 20,
   hasMore: true,
+  sortBy: "number",
+  sortDirection: "asc",
 };
 
 // Reducer for updating the pokemon state
@@ -66,25 +78,38 @@ function pokemonReducer(
   action: PokemonAction
 ): PokemonState {
   switch (action.type) {
-    case "SET_INITIAL_POKEMON":
+    case "SET_INITIAL_POKEMON": {
+      const sortedPokemon = sortPokemon(
+        action.payload.pokemon,
+        state.sortBy,
+        state.sortDirection
+      );
       return {
         ...state,
-        pokemon: action.payload.pokemon,
+        pokemon: sortedPokemon,
         offset: action.payload.offset,
         limit: action.payload.limit,
         hasMore: action.payload.hasMore,
         loading: false,
         error: null,
       };
-    case "LOAD_MORE_POKEMON":
+    }
+    case "LOAD_MORE_POKEMON": {
+      const allPokemon = [...state.pokemon, ...action.payload.pokemon];
+      const sortedPokemon = sortPokemon(
+        allPokemon,
+        state.sortBy,
+        state.sortDirection
+      );
       return {
         ...state,
-        pokemon: [...state.pokemon, ...action.payload.pokemon],
+        pokemon: sortedPokemon,
         offset: action.payload.offset,
         hasMore: action.payload.hasMore,
         loading: false,
         error: null,
       };
+    }
     case "SET_LOADING":
       return {
         ...state,
@@ -97,6 +122,19 @@ function pokemonReducer(
         // TODO:should this be set to false at all?
         loading: action.payload !== null ? false : state.loading,
       };
+    case "SET_SORTING": {
+      const sortedPokemon = sortPokemon(
+        state.pokemon,
+        action.payload.sortBy,
+        action.payload.sortDirection
+      );
+      return {
+        ...state,
+        sortBy: action.payload.sortBy,
+        sortDirection: action.payload.sortDirection,
+        pokemon: sortedPokemon,
+      };
+    }
     default:
       return state;
   }
@@ -192,5 +230,15 @@ export function usePokemonActions() {
     [dispatch]
   );
 
-  return { loadMore };
+  const setSorting = useCallback(
+    (sortBy: SortOption, sortDirection: SortDirection) => {
+      dispatch({
+        type: "SET_SORTING",
+        payload: { sortBy, sortDirection },
+      });
+    },
+    [dispatch]
+  );
+
+  return { loadMore, setSorting };
 }

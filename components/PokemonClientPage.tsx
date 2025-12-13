@@ -8,6 +8,7 @@ import {
   usePokemonState,
 } from "../context/PokemonContext";
 import PokemonCard from "./PokemonCard";
+import ListUI from "./ListUI";
 
 interface PokemonListProps {
   initialPokemon: Pokemon[];
@@ -44,6 +45,9 @@ export default function PokemonClientPage({
       <main className="flex flex-col items-center gap-6">
         <h1 className="">Pokedex</h1>
 
+        <div>
+          <ListUI />
+        </div>
         {state.error && <div>Error: {state.error}</div>}
 
         <div className="grid grid-cols-2 gap-4 w-full">
