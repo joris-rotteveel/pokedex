@@ -1,6 +1,6 @@
 import { Pokemon } from "@/types/pokemon";
 
-const POKEAPI_BASE = "https://pokeapi.co/api/v2";
+export const POKEAPI_BASE = "https://pokeapi.co/api/v2";
 
 export interface FetchPokemonResult {
   pokemon: Pokemon[];
@@ -9,7 +9,7 @@ export interface FetchPokemonResult {
 }
 
 // Type for PokeAPI response structure, done with Cursor
-interface PokeApiPokemonResponse {
+export interface PokeApiPokemonResponse {
   id: number;
   name: string;
   types: Array<{ type: { name: string } }>;
@@ -31,7 +31,9 @@ interface PokeApiPokemonResponse {
 }
 
 // Helper function to transform API response to Pokemon type
-function transformPokemonData(detailData: PokeApiPokemonResponse): Pokemon {
+export function transformPokemonData(
+  detailData: PokeApiPokemonResponse
+): Pokemon {
   return {
     id: detailData.id,
     name: detailData.name,

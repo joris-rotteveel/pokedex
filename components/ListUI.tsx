@@ -2,6 +2,7 @@
 
 import { SortOption, SortDirection } from "@/types/pokemon";
 import { usePokemonState, usePokemonActions } from "../context/PokemonContext";
+import SearchBar from "./SearchBar";
 
 export default function ListUI() {
   const state = usePokemonState();
@@ -17,6 +18,7 @@ export default function ListUI() {
 
   return (
     <div className="flex flex-col gap-4 p-4 bg-gray-50 rounded-lg border border-gray-200">
+      <SearchBar />
       <div className="flex flex-col gap-2">
         <label className="text-sm font-medium text-gray-700">Sort By</label>
         <div className="flex gap-2">

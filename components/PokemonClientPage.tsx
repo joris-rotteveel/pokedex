@@ -29,6 +29,7 @@ export default function PokemonClientPage({
 
   // Set initial Pokemon data on mount, we got those from the serverside
   useEffect(() => {
+    if (state.searchQuery) return;
     dispatch({
       type: "SET_INITIAL_POKEMON",
       payload: {
@@ -38,7 +39,14 @@ export default function PokemonClientPage({
         hasMore: initialHasMore,
       },
     });
-  }, [dispatch, initialPokemon, initialOffset, initialLimit, initialHasMore]);
+  }, [
+    dispatch,
+    initialPokemon,
+    initialOffset,
+    initialLimit,
+    initialHasMore,
+    state.searchQuery,
+  ]);
 
   return (
     <div className="flex items-center justify-center">
@@ -51,14 +59,14 @@ export default function PokemonClientPage({
         {state.error && <div>Error: {state.error}</div>}
 
         <div className="grid grid-cols-2 gap-4 w-full">
-          {state.pokemon.map((pokemon) => (
+          {state.displayedPokemon.map((pokemon) => (
             <div key={pokemon.id} className="">
               <PokemonCard pokemon={pokemon} />
             </div>
           ))}
         </div>
 
-        {state.hasMore && (
+        {state.hasMore && !state.searchQuery && (
           <button
             onClick={() => loadMore()}
             disabled={state.loading}
