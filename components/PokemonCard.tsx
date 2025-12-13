@@ -75,7 +75,7 @@ export default function PokemonCard({ pokemon }: Props) {
         className="bg-gray-800 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 overflow-hidden border border-gray-700 hover:border-blue-500 h-full flex flex-col"
         initial="hidden"
         whileInView="visible"
-        viewport={{ once: true, margin: "-100px" }}
+        viewport={{ once: true, margin: "0px 0px -45px 0px" }}
         variants={cardVariants}
       >
         {/* Pokemon Image */}
