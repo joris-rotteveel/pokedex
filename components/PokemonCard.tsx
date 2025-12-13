@@ -3,6 +3,7 @@
 import { Pokemon } from "@/types/pokemon";
 import Link from "next/link";
 import Image from "next/image";
+import { motion } from "framer-motion";
 
 interface Props {
   pokemon: Pokemon;
@@ -33,10 +34,50 @@ function getTypeColor(type: string): string {
   return typeColors[type.toLowerCase()] || "bg-gray-700/50 text-gray-300";
 }
 
+const cardVariants = {
+  hidden: { opacity: 0, scale: 1 },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    transition: {
+      duration: 0.95,
+      // staggerChildren: 0.1,
+    },
+  },
+};
+
+const itemVariants = {
+  hidden: { opacity: 0 },
+  visible: {
+    opacity: 1,
+    transition: {
+      delay: 0.2,
+      staggerChildren: 0.2,
+    },
+  },
+};
+
+const childVariants = {
+  hidden: { opacity: 0, y: 10 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.4,
+    },
+  },
+};
+
 export default function PokemonCard({ pokemon }: Props) {
   return (
     <Link href={`/pokemon/${pokemon.id}`}>
-      <div className="bg-gray-800 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 overflow-hidden border border-gray-700 hover:border-blue-500 h-full flex flex-col">
+      <motion.div
+        className="bg-gray-800 rounded-lg shadow-md hover:shadow-lg transition-all duration-200 overflow-hidden border border-gray-700 hover:border-blue-500 h-full flex flex-col"
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, margin: "-100px" }}
+        variants={cardVariants}
+      >
         {/* Pokemon Image */}
         <div className="bg-gray-700/50 p-4 flex items-center justify-center min-h-[200px] sm:min-h-[240px] relative">
           {pokemon.image ? (
@@ -55,21 +96,30 @@ export default function PokemonCard({ pokemon }: Props) {
         </div>
 
         {/* Pokemon Info */}
-        <div className="p-4 flex flex-col gap-3 flex-grow">
+        <motion.div
+          className="p-4 flex flex-col gap-3 flex-grow"
+          variants={itemVariants}
+        >
           {/* Number Badge */}
-          <div className="flex items-center justify-between">
+          <motion.div
+            className="flex items-center justify-between"
+            variants={childVariants}
+          >
             <span className="text-xs font-semibold text-gray-400 bg-gray-700 px-2 py-1 rounded">
               #{String(pokemon.id).padStart(3, "0")}
             </span>
-          </div>
+          </motion.div>
 
           {/* Name */}
-          <h2 className="text-xl font-bold capitalize text-white">
+          <motion.h2
+            className="text-xl font-bold capitalize text-white"
+            variants={childVariants}
+          >
             {pokemon.name}
-          </h2>
+          </motion.h2>
 
           {/* Types */}
-          <div className="flex flex-wrap gap-2">
+          <motion.div className="flex flex-wrap gap-2" variants={childVariants}>
             {pokemon.types.map((type) => (
               <span
                 key={type}
@@ -80,10 +130,10 @@ export default function PokemonCard({ pokemon }: Props) {
                 {type}
               </span>
             ))}
-          </div>
+          </motion.div>
 
           {/* View Details Link */}
-          <div className="mt-auto pt-2">
+          <motion.div className="mt-auto pt-2" variants={childVariants}>
             <span className="text-sm text-blue-400 hover:text-blue-300 font-medium inline-flex items-center">
               View Details
               <svg
@@ -100,9 +150,9 @@ export default function PokemonCard({ pokemon }: Props) {
                 />
               </svg>
             </span>
-          </div>
-        </div>
-      </div>
+          </motion.div>
+        </motion.div>
+      </motion.div>
     </Link>
   );
 }
