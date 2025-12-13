@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Pokedex",
-  description: "Discover the world of Pokemon with our Pokedex",
+  title: "Pokédex",
+  description: "Discover the world of Pokemon with our Pokédex",
 };
 
 export default function RootLayout({
@@ -26,7 +26,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} antialiased bg-gray-900`}
       >
         <PokemonProvider>{children}</PokemonProvider>
       </body>

@@ -49,31 +49,64 @@ export default function PokemonClientPage({
   ]);
 
   return (
-    <div className="flex items-center justify-center">
-      <main className="flex flex-col items-center gap-6">
-        <h1 className="">Pokedex</h1>
+    <div className="min-h-screen bg-gray-900">
+      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Header */}
+        <div className="text-center mb-8">
+          <h1 className="text-4xl sm:text-5xl font-bold text-white mb-2">
+            Pokédex
+          </h1>
+          <p className="text-gray-400 text-sm sm:text-base">
+            Discover and explore the world of Pokémon
+          </p>
+        </div>
 
-        <div>
+        {/* Search and Sort Controls */}
+        <div className="mb-8">
           <ListUI />
         </div>
-        {state.error && <div>Error: {state.error}</div>}
 
-        <div className="grid grid-cols-2 gap-4 w-full">
-          {state.displayedPokemon.map((pokemon) => (
-            <div key={pokemon.id} className="">
-              <PokemonCard pokemon={pokemon} />
+        {/* Error Message */}
+        {state.error && (
+          <div className="mb-6 p-4 bg-red-900/30 border border-red-700 rounded-lg">
+            <p className="text-red-300 font-medium">Error: {state.error}</p>
+          </div>
+        )}
+
+        {/* Pokemon Grid */}
+        {state.displayedPokemon.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
+            {state.displayedPokemon.map((pokemon) => (
+              <PokemonCard key={pokemon.id} pokemon={pokemon} />
+            ))}
+          </div>
+        ) : (
+          !state.loading && (
+            <div className="text-center py-12">
+              <p className="text-gray-400 text-lg">No Pokémon found</p>
             </div>
-          ))}
-        </div>
+          )
+        )}
 
-        {state.hasMore && !state.searchQuery && (
-          <button
-            onClick={() => loadMore()}
-            disabled={state.loading}
-            className="mt-8 px-6 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 disabled:bg-gray-400 disabled:cursor-not-allowed"
-          >
-            {state.loading ? "Loading..." : "Load More"}
-          </button>
+        {/* Loading State */}
+        {state.loading && (
+          <div className="text-center py-12">
+            <div className="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
+            <p className="mt-4 text-gray-400">Loading Pokémon...</p>
+          </div>
+        )}
+
+        {/* Load More Button */}
+        {state.hasMore && !state.searchQuery && !state.loading && (
+          <div className="text-center mt-8">
+            <button
+              onClick={() => loadMore()}
+              disabled={state.loading}
+              className="px-8 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 disabled:bg-gray-700 disabled:text-gray-400 disabled:cursor-not-allowed font-medium transition-colors duration-200 shadow-md hover:shadow-lg"
+            >
+              {state.loading ? "Loading..." : "Load More"}
+            </button>
+          </div>
         )}
       </main>
     </div>
